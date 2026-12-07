@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>社内動画</title>
+<style>
+:root{--bg:#292929;--panel:#1F1F1F;--text:#FFFFFF;--muted:#ADADAD;--line:#3D3D3D;--accent:#A6AAF9;--chip:#33345A;--field:#2E2E2E;--btn:#5B5FC7}
+:root[data-theme="light"]{--bg:#F5F5F5;--panel:#FFFFFF;--text:#242424;--muted:#616161;--line:#E0E0E0;--accent:#4A4EB8;--chip:#E8EBFA;--field:#F5F5F5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;line-height:1.6;word-break:auto-phrase;line-break:strict;overflow-wrap:break-word}
+button{font:inherit;color:inherit;cursor:pointer}
+textarea{font:inherit;color:var(--text)}
+textarea:focus{outline:none}
+a{color:inherit;text-decoration:none}
+h1,h2{margin:0}
+.muted{color:var(--muted)}
+
+/* header */
+.header{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+.header .brand{font-size:16px;font-weight:700}
+.header .right{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.av{width:32px;height:32px;flex:none;border-radius:50%;color:#fff;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.av.sm{width:24px;height:24px;font-size:12px}
+.theme-btn{height:44px;padding:0 12px;border:1px solid var(--line);background:transparent;border-radius:8px;font-size:13px;color:var(--muted)}
+
+/* layout */
+.wrap{max-width:1320px;margin:0 auto;padding:24px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.col-main{flex:999 1 600px;min-width:0;display:flex;flex-direction:column;gap:24px}
+.col-side{flex:1 1 360px;max-width:440px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+
+/* home */
+.home h1{font-size:26px;line-height:1.4}
+.home .lead{margin:8px 0 0;font-size:15px;line-height:1.8}
+.feature{display:flex;flex-wrap:wrap;gap:20px;padding:16px}
+.thumb{position:relative;flex:0 0 300px;max-width:100%;aspect-ratio:16/9;background:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff}
+.thumb .dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.75);font-size:12px;padding:2px 6px;border-radius:4px;font-weight:400}
+.feature .info{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.badge{align-self:flex-start;font-size:12px;font-weight:700;color:var(--accent);background:var(--chip);padding:3px 10px;border-radius:999px}
+.feature .t{font-size:20px;font-weight:700}
+.list-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.list-head h2{font-size:18px}
+.filters{display:flex;gap:8px}
+.pill{height:44px;padding:0 16px;border-radius:999px;font-size:14px;border:1px solid var(--line);background:transparent}
+.pill[aria-pressed="true"]{border-color:var(--accent);background:var(--chip);color:var(--accent);font-weight:700}
+.rows{overflow:hidden}
+.row{display:flex;align-items:center;gap:16px;padding:14px 20px;min-height:64px}
+.row + .row{border-top:1px solid var(--line)}
+.row .ic{width:40px;height:40px;flex:none;border-radius:10px;background:var(--field);display:inline-flex;align-items:center;justify-content:center}
+.row.on .ic{background:var(--chip)}
+.row .tx{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+.row .tx b{font-size:16px}
+.row .tx span{font-size:13px;color:var(--muted)}
+.row.off .tx b{color:var(--muted)}
+.row .meta{flex:none;font-size:14px;color:var(--muted);white-space:nowrap}
+.tag{flex:none;font-size:13px;color:var(--muted);border:1px solid var(--line);padding:3px 10px;border-radius:999px}
+.tag.acc{color:var(--accent);background:var(--chip);border-color:transparent;font-weight:700}
+.side-head{height:52px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--line);font-size:15px;font-weight:700}
+.recent{padding:4px 16px}
+.recent a{display:flex;gap:12px;padding:14px 0}
+.recent a + a{border-top:1px solid var(--line)}
+.recent .tx{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px}
+.recent .tx .tm{font-size:13px;color:var(--accent);font-weight:700;margin-left:8px}
+.recent .tx .bd{font-size:14px;line-height:1.7;color:var(--muted)}
+
+/* video page */
+.crumb{display:inline-flex;align-items:center;min-height:32px;font-size:14px;color:var(--accent)}
+.vt{font-size:24px;line-height:1.4;font-weight:700}
+.vm{font-size:14px;color:var(--muted)}
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#111;display:flex;align-items:center;justify-content:center;border-radius:12px 12px 0 0;overflow:hidden}
+.stage video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.stage .lbl{font-size:28px;font-weight:700;color:#fff;padding:0 40px;text-align:center;line-height:1.5}
+.ctrl{display:flex;align-items:center;gap:14px;padding:10px 16px}
+.round{width:44px;height:44px;flex:none;border-radius:50%;border:none;background:var(--btn);display:flex;align-items:center;justify-content:center}
+.ctrl .time{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+.ctrl input[type=range]{flex:1 1 0;min-width:0;margin:0;accent-color:#7F85F5}
+.speed{flex:none;height:44px;min-width:64px;padding:0 12px;border:1px solid var(--line);background:transparent;border-radius:8px;font-size:14px;font-weight:700}
+.chapters .h{font-size:14px;font-weight:700;padding:0 12px 6px}
+.chap{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:none;background:transparent;border-radius:8px;font-size:15px;text-align:left}
+.chap .s{width:60px;flex:none;font-variant-numeric:tabular-nums}
+.chap.on{background:var(--chip);color:var(--accent);font-weight:700}
+
+/* chat */
+.chat{display:flex;flex-direction:column;height:760px;overflow:hidden}
+.chat-head{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line);font-size:15px;font-weight:700}
+.chat-head span{font-weight:400;font-size:14px;color:var(--muted)}
+.clist{flex:1 1 0;min-height:0;overflow-y:auto;padding:8px 16px}
+.empty{font-size:14px;color:var(--muted);padding:32px 0;text-align:center}
+.msg{display:flex;gap:12px;padding:12px 0}
+.msg-body{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:6px}
+.msg-head{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.msg-head b{font-size:14px}
+.chip{height:28px;padding:0 8px;border:none;border-radius:6px;background:var(--chip);color:var(--accent);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.txt{font-size:15px;line-height:1.75;white-space:pre-wrap}
+.rep{display:flex;gap:10px;padding-top:8px}
+.rep .rb{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rep .rb b{font-size:14px}
+.link{align-self:flex-start;height:36px;padding:0 8px;margin-left:-8px;border:none;background:transparent;color:var(--accent);font-size:14px;font-weight:700}
+.field{display:flex;gap:8px;background:var(--field);border-radius:10px;padding:8px 8px 8px 12px}
+.field textarea{flex:1 1 0;min-width:0;border:none;background:transparent;resize:none;font-size:15px;line-height:1.7;padding:6px 0}
+.composer{flex:none;padding:12px 16px 16px;border-top:1px solid var(--line)}
+.composer .box{background:var(--field);border-radius:12px;padding:10px 10px 10px 14px;display:flex;flex-direction:column;gap:6px}
+.composer textarea{width:100%;border:none;background:transparent;resize:none;font-size:15px;line-height:1.7;padding:4px 0}
+.composer .bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.attach{height:44px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid var(--line);background:transparent;color:var(--muted);font-variant-numeric:tabular-nums}
+.attach[aria-pressed="true"]{border-color:var(--accent);background:var(--chip);color:var(--accent)}
+.send:disabled{background:#6B6B6B;cursor:not-allowed}
+
+/* mention */
+.mn{color:var(--accent);background:var(--chip);border-radius:4px;padding:0 3px;font-weight:700}
+.mpop{position:fixed;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:4px;display:flex;flex-direction:column}
+.mpop .mi{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border:none;background:transparent;border-radius:8px;font-size:14px;text-align:left}
+.mpop .mi[aria-selected="true"]{background:var(--chip);color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#111;color:#fff;border:1px solid var(--line);padding:12px 18px;border-radius:10px;font-size:14px;transition:.2s;z-index:60;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.bl{display:flex;gap:8px;align-items:center}
+
+/* small screens */
+@media (max-width:720px){
+  .header{padding:0 16px}
+  .wrap{padding:16px;gap:20px}
+  .home h1{font-size:22px}
+  .thumb{flex-basis:100%}
+  .feature{padding:12px}
+  .vt{font-size:19px}
+  .stage .lbl{font-size:20px;padding:0 20px}
+  .ctrl{padding:8px 12px;gap:10px}
+  .ctrl .time{font-size:13px}
+  .chat{height:auto;max-height:none}
+  .clist{max-height:none;overflow:visible}
+  .row{padding:12px 14px;gap:12px}
+  .row .meta.hide-sm{display:none}
+  .col-side{max-width:none;flex-basis:100%}
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <a class="brand" href="#/">社内動画</a>
+  <div class="right">
+    <button class="theme-btn" data-act="theme" aria-label="表示の明るさを切り替える">明るさ</button>
+    <span id="me-name"></span>
+    <span class="av" id="me-av" aria-hidden="true"></span>
+  </div>
+</div>
+<div id="app"></div>
+
+<script>
+/* ============================================================
+   設定  ORCAに載せるときに差し替えるのはここだけ
+   ============================================================ */
+// ログインしている人（ORCAが渡す名前に置き換える）
+var CURRENT_USER = { name: '山田 太郎' };
+
+// 動画ファイルの場所。空のままだと再生はシミュレーション表示になる
+// 例  var VIDEO_SRC = 'https://.../video.mp4';
+var VIDEO_SRC = '';
+
+// 動画と会議の一覧
+var VIDEOS = [
+  { id: '2026-11', kind: 'video', title: '11月報告', full: '【2026年11月】運用報告（サンプル）', author: '佐藤 花子',
+    date: '11月20日', dateShort: '11/20', duration: 1960, status: 'published',
+    chapters: [
+      { label: '概要', start: 0 },
+      { label: 'トピック1', start: 455 },
+      { label: 'トピック2', start: 575 },
+      { label: 'トピック3', start: 1078 },
+      { label: 'トピック4', start: 1341 },
+      { label: 'トピック5', start: 1509 },
+      { label: 'トピック6', start: 1705 }
+    ] },
+  { id: '2026-12', kind: 'video', title: '12月報告', status: 'draft' },
+  { id: '2027-01', kind: 'meeting', title: '1月 報告', when: '1/21（木）13:00〜' }
+];
+
+/* ============================================================
+   コメントの保存  ORCAではここをアプリの表に差し替える
+   ============================================================ */
+var Store = (function () {
+  var KEY = 'internal-video-comments-v2';
+  var mem = null;
+  var seed = [
+    { id: 1, videoId: '2026-11', author: '担当者A（サンプル）', t: 470, text: '表の対象は、前回から増えていますか？一覧があれば共有いただきたいです。',
+      replies: [{ author: '佐藤 花子', text: '@担当者A（サンプル） 資料の該当ページをご確認ください。詳細は別途共有します。（サンプル）' }] },
+    { id: 2, videoId: '2026-11', author: '担当者B（サンプル）', t: 1100, text: '予算に対して、現状どのくらいの進捗ですか？', replies: [] },
+    { id: 3, videoId: '2026-11', author: '担当者C（サンプル）', t: 1530, text: '運用の流れが整理されていて、分かりやすかったです。', replies: [] },
+    { id: 4, videoId: '2026-11', author: '担当者D（サンプル）', t: 1720, text: '@山田 太郎 この数字は、来月も同じ形式で出ますか？', replies: [] }
+  ];
+  function load() {
+    if (mem) return mem;
+    try { var s = localStorage.getItem(KEY); if (s) { mem = JSON.parse(s); return mem; } } catch (e) {}
+    mem = JSON.parse(JSON.stringify(seed));
+    return mem;
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} }
+  return {
+    list: function (videoId) {
+      return load().filter(function (c) { return c.videoId === videoId; })
+        .sort(function (a, b) { return (a.t == null ? 1e9 : a.t) - (b.t == null ? 1e9 : b.t); });
+    },
+    count: function (videoId) { return this.list(videoId).length; },
+    recent: function (n) { return load().slice().sort(function (a, b) { return b.id - a.id; }).slice(0, n); },
+    add: function (c) {
+      var all = load();
+      var id = all.reduce(function (m, x) { return Math.max(m, x.id); }, 0) + 1;
+      c.id = id; c.replies = []; all.push(c); save(); return c;
+    },
+    reply: function (id, r) {
+      load().forEach(function (c) { if (c.id === id) c.replies.push(r); });
+      save();
+    }
+  };
+})();
+
+/* ============================================================
+   共通
+   ============================================================ */
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function esc(s) { return String(s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+function fmt(x) { x = Math.floor(x); var m = Math.floor(x / 60), r = x % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+var PALETTE = { 'A': '#B4620A', 'B': '#0F7B6C', 'C': '#9C3F9E', 'D': '#2B6CB0' };
+function avColor(name) { var m = /^担当者([A-Z])/.exec(name); return (m && PALETTE[m[1]]) || '#5B5FC7'; }
+function initial(name) { var m = /^担当者([A-Z])/.exec(name); return m ? m[1] : name.charAt(0); }
+function avatar(name, small) { return '<span class="av' + (small ? ' sm' : '') + '" aria-hidden="true" style="background:' + avColor(name) + '">' + esc(initial(name)) + '</span>'; }
+function findVideo(id) { return VIDEOS.filter(function (v) { return v.id === id; })[0]; }
+
+var ICON_PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+var ICON_PAUSE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+var ICON_SEND = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>';
+var ICON_CAL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+
+var S = { filter: 'all', videoId: null, playing: false, t: 0, speedIdx: 0, attach: true, replyTo: null };
+var SPEEDS = [1, 1.25, 1.5, 2, 0.75];
+var timer = null;
+var vid = null;
+
+/* ============================================================
+   ホーム
+   ============================================================ */
+function renderHome() {
+  stopPlayer();
+  var latest = VIDEOS[0];
+  var rows = '';
+  VIDEOS.forEach(function (v) {
+    if (S.filter === 'video' && v.kind !== 'video') return;
+    if (S.filter === 'meeting' && v.kind !== 'meeting') return;
+    if (v.kind === 'video' && v.status === 'published') {
+      rows += '<a class="row on" href="#/video/' + v.id + '"><span class="ic" style="color:var(--accent)">' + ICON_PLAY + '</span>' +
+        '<span class="tx"><b>' + esc(v.title) + '</b><span>動画　' + fmt(v.duration) + '</span></span>' +
+        '<span class="meta hide-sm">コメント ' + Store.count(v.id) + '件</span><span class="meta">' + esc(v.dateShort) + '</span></a>';
+    } else if (v.kind === 'video') {
+      rows += '<div class="row off"><span class="ic" style="color:var(--muted)">' + ICON_PLAY + '</span>' +
+        '<span class="tx"><b>' + esc(v.title) + '</b><span>動画</span></span><span class="tag">公開前</span></div>';
+    } else {
+      rows += '<div class="row"><span class="ic" style="color:var(--muted)">' + ICON_CAL + '</span>' +
+        '<span class="tx"><b>' + esc(v.title) + '</b><span>' + esc(v.when) + '</span></span><span class="tag acc">予定</span></div>';
+    }
+  });
+  var tabs = [['all', 'すべて'], ['video', '動画'], ['meeting', '報告会']].map(function (f) {
+    return '<button class="pill" data-act="filter" data-k="' + f[0] + '" aria-pressed="' + (S.filter === f[0]) + '">' + f[1] + '</button>';
+  }).join('');
+  var recent = Store.recent(3).map(function (c) {
+    var v = findVideo(c.videoId);
+    return '<a href="#/video/' + c.videoId + '">' + avatar(c.author) + '<span class="tx"><span><b style="font-size:14px">' + esc(c.author) + '</b>' +
+      (c.t != null ? '<span class="tm">' + esc(v ? v.title : '') + '　' + fmt(c.t) + '</span>' : '') + '</span><span class="bd">' + rich(c.text) + '</span></span></a>';
+  }).join('');
+
+  $('#app').innerHTML =
+    '<main class="wrap home"><div class="col-main">' +
+      '<div><h1>運用報告</h1><p class="lead muted">会議で行っていた運用報告を、毎月動画でお届けします。</p></div>' +
+      '<a class="card feature" href="#/video/' + latest.id + '"><div class="thumb">' + esc(latest.title) + '<span class="dur">' + fmt(latest.duration) + '</span></div>' +
+        '<div class="info"><span class="badge">新着</span><div class="t">' + esc(latest.title) + '</div>' +
+        '<div class="muted" style="font-size:14px;line-height:1.7">' + esc(latest.full) + '<br>' + esc(latest.author) + '　／　' + esc(latest.date) + ' 投稿</div>' +
+        '<div class="muted" style="font-size:14px">' + latest.chapters.length + 'チャプター　／　コメント ' + Store.count(latest.id) + '件</div></div></a>' +
+      '<div><div class="list-head"><h2>一覧</h2></div><div class="card rows">' + rows + '</div></div>' +
+    '</div>' +
+    '<aside class="col-side card"><div class="side-head">最近のコメント</div><div class="recent">' + recent + '</div></aside></main>';
+  document.title = '社内動画';
+}
+
+/* ============================================================
+   動画ページ
+   ============================================================ */
+function activeChapter(v) {
+  var a = v.chapters[0];
+  v.chapters.forEach(function (c) { if (c.start <= S.t) a = c; });
+  return a;
+}
+
+function renderVideo(id) {
+  var v = findVideo(id);
+  if (!v || v.status !== 'published') { location.hash = '#/'; return; }
+  if (S.videoId !== id) { stopPlayer(); S.videoId = id; S.t = 0; S.speedIdx = 0; S.replyTo = null; }
+  var chap = v.chapters.map(function (c, i) {
+    return '<button class="chap" data-act="seek" data-t="' + c.start + '" data-ch="' + i + '"><span class="s">' + fmt(c.start) + '</span><span>' + esc(c.label) + '</span></button>';
+  }).join('');
+
+  $('#app').innerHTML =
+    '<main class="wrap"><div class="col-main">' +
+      '<div style="display:flex;flex-direction:column;gap:8px"><a class="crumb" href="#/">← 運用報告</a>' +
+        '<h1 class="vt">' + esc(v.full) + '</h1><div class="vm">' + esc(v.author) + '　／　18:31 投稿</div></div>' +
+      '<div class="card" style="overflow:hidden"><div class="stage" id="stage"><div class="lbl" id="stage-lbl"></div></div>' +
+        '<div class="ctrl"><button class="round" id="play" data-act="play" aria-label="再生"></button>' +
+        '<span class="time"><span id="tcur">0:00</span> / ' + fmt(v.duration) + '</span>' +
+        '<input type="range" id="range" aria-label="再生位置" min="0" max="' + v.duration + '" step="1" value="0">' +
+        '<button class="speed" id="speed" data-act="speed" aria-label="再生速度を切り替える">1×</button></div></div>' +
+      '<div class="chapters"><div class="h">チャプター</div>' + chap + '</div>' +
+    '</div>' +
+    '<aside class="col-side card chat"><div class="chat-head">コメント<span id="ccount"></span></div><div class="clist" id="clist"></div>' +
+      '<div class="composer"><div class="box"><textarea id="draft" data-mention="1" rows="2" placeholder="コメントを入力（@でメンション）" aria-label="コメントを入力"></textarea>' +
+        '<div class="bar"><div class="bl"><button class="attach" id="attach" data-act="attach" aria-pressed="true"></button><button class="attach" data-act="at" aria-label="メンションを入れる">@</button></div>' +
+        '<button class="round send" id="send" data-act="send" aria-label="送信" disabled>' + ICON_SEND + '</button></div></div></div></aside></main>';
+  document.title = v.title + '　社内動画';
+
+  // 動画の準備
+  if (VIDEO_SRC) {
+    vid = document.createElement('video');
+    vid.src = VIDEO_SRC; vid.preload = 'metadata'; vid.setAttribute('playsinline', '');
+    $('#stage').insertBefore(vid, $('#stage-lbl'));
+    $('#stage-lbl').style.display = 'none';
+    vid.addEventListener('timeupdate', function () { S.t = vid.currentTime; tick(); });
+    vid.addEventListener('ended', function () { S.playing = false; tick(); });
+  }
+  $('#range').addEventListener('input', function (e) { seek(Number(e.target.value)); });
+  $('#draft').addEventListener('input', function () { $('#send').disabled = $('#draft').value.trim() === ''; });
+  renderComments();
+  tick();
+}
+
+function renderComments() {
+  var list = Store.list(S.videoId);
+  $('#ccount').textContent = list.length + '件';
+  if (!list.length) { $('#clist').innerHTML = '<div class="empty">コメントはまだありません</div>'; return; }
+  $('#clist').innerHTML = list.map(function (c) {
+    var reps = c.replies.map(function (r) {
+      return '<div class="rep">' + avatar(r.author, true) + '<div class="rb"><b>' + esc(r.author) + '</b><span class="txt">' + rich(r.text) + '</span></div></div>';
+    }).join('');
+    var open = S.replyTo === c.id;
+    var box = open ? '<div class="field"><textarea id="rt-' + c.id + '" data-mention="1" rows="1" placeholder="返信を入力（@でメンション）" aria-label="返信を入力"></textarea>' +
+      '<button class="round send" data-act="rsend" data-id="' + c.id + '" aria-label="返信を送信">' + ICON_SEND + '</button></div>' : '';
+    return '<div class="msg">' + avatar(c.author) + '<div class="msg-body"><div class="msg-head"><b>' + esc(c.author) + '</b>' +
+      (c.t != null ? '<button class="chip" data-act="seek" data-t="' + c.t + '" aria-label="' + fmt(c.t) + ' から再生">' + fmt(c.t) + '</button>' : '') +
+      (mentionsMe(c) ? '<span class="tag acc">あなた宛て</span>' : '') + '</div><div class="txt">' + rich(c.text) + '</div>' + reps +
+      '<button class="link" data-act="reply" data-id="' + c.id + '">返信</button>' + box + '</div></div>';
+  }).join('');
+  if (S.replyTo != null) { var ta = $('#rt-' + S.replyTo); if (ta) ta.focus(); }
+}
+
+/* 再生まわり */
+function tick() {
+  var v = findVideo(S.videoId); if (!v) return;
+  var t = $('#tcur'); if (!t) return;
+  t.textContent = fmt(S.t);
+  $('#range').value = Math.floor(S.t);
+  $('#stage-lbl').textContent = activeChapter(v).label;
+  var cur = v.chapters.indexOf(activeChapter(v));
+  $$('.chap').forEach(function (b, i) { b.classList.toggle('on', i === cur); });
+  $('#play').innerHTML = S.playing ? ICON_PAUSE : ICON_PLAY;
+  $('#play').setAttribute('aria-label', S.playing ? '一時停止' : '再生');
+  $('#play').style.color = '#fff';
+  $('#speed').textContent = SPEEDS[S.speedIdx] + '×';
+  var a = $('#attach');
+  a.textContent = S.attach ? fmt(S.t) + ' に付ける' : '再生位置を付けない';
+  a.setAttribute('aria-pressed', S.attach);
+}
+function seek(t) {
+  S.t = t;
+  if (vid) vid.currentTime = t;
+  tick();
+}
+function togglePlay() {
+  var v = findVideo(S.videoId);
+  S.playing = !S.playing;
+  if (vid) {
+    vid.playbackRate = SPEEDS[S.speedIdx];
+    if (S.playing) { var p = vid.play(); if (p && p.catch) p.catch(function () { S.playing = false; tick(); }); } else vid.pause();
+  } else {
+    clearInterval(timer);
+    if (S.playing) timer = setInterval(function () {
+      S.t += 0.25 * SPEEDS[S.speedIdx];
+      if (S.t >= v.duration) { S.t = v.duration; S.playing = false; clearInterval(timer); }
+      tick();
+    }, 250);
+  }
+  tick();
+}
+function stopPlayer() { clearInterval(timer); S.playing = false; if (vid) { try { vid.pause(); } catch (e) {} vid = null; } }
+
+/* ============================================================
+   操作
+   ============================================================ */
+/* ---- メンション（ORCAでは PEOPLE を社内の名簿に差し替える） ---- */
+var PEOPLE = ['佐藤 花子', '田中 一郎', '山田 太郎', '担当者A（サンプル）', '担当者B（サンプル）', '担当者C（サンプル）', '担当者D（サンプル）'];
+function rich(text) {
+  var h = esc(text);
+  PEOPLE.forEach(function (n) { var k = '@' + esc(n); h = h.split(k).join('<span class="mn">' + k + '</span>'); });
+  return h;
+}
+function mentionsMe(c) { return c.text.indexOf('@' + CURRENT_USER.name) >= 0; }
+var MP = { el: null, ta: null, start: 0, items: [], idx: 0 };
+function mpClose() { if (MP.el) { MP.el.remove(); MP.el = null; } MP.ta = null; }
+function mpRender() {
+  if (!MP.el) {
+    MP.el = document.createElement('div'); MP.el.className = 'mpop'; MP.el.setAttribute('role', 'listbox');
+    MP.el.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    document.body.appendChild(MP.el);
+  }
+  var r = MP.ta.getBoundingClientRect();
+  MP.el.style.left = r.left + 'px';
+  MP.el.style.width = Math.min(Math.max(r.width, 240), 320) + 'px';
+  MP.el.style.bottom = (window.innerHeight - r.top + 6) + 'px';
+  MP.el.innerHTML = MP.items.map(function (n, i) {
+    return '<button type="button" class="mi" role="option" aria-selected="' + (i === MP.idx) + '" data-act="mpick" data-i="' + i + '">' + avatar(n, true) + '<span>' + esc(n) + '</span></button>';
+  }).join('');
+}
+function mpUpdate(ta) {
+  var pos = ta.selectionStart, m = /(^|\s)@([^\s@]*)$/.exec(ta.value.slice(0, pos));
+  if (!m) { mpClose(); return; }
+  var q = m[2];
+  var items = PEOPLE.filter(function (n) { return n.replace(/\s/g, '').indexOf(q) >= 0; }).slice(0, 6);
+  if (!items.length) { mpClose(); return; }
+  if (!MP.el) MP.idx = 0;
+  MP.ta = ta; MP.start = pos - q.length - 1; MP.items = items;
+  if (MP.idx >= items.length) MP.idx = 0;
+  mpRender();
+}
+function mpPick(i) {
+  var n = MP.items[i], ta = MP.ta; if (!n || !ta) return;
+  var ins = '@' + n + ' ', pos = ta.selectionStart;
+  ta.value = ta.value.slice(0, MP.start) + ins + ta.value.slice(pos);
+  var np = MP.start + ins.length;
+  ta.focus(); ta.setSelectionRange(np, np);
+  mpClose();
+  ta.dispatchEvent(new Event('input', { bubbles: true }));
+}
+var toastT = null;
+function toast(msg) {
+  var el = $('#toast');
+  if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('show'); }, 3500);
+}
+function notifyMentions(text) {
+  var names = PEOPLE.filter(function (n) { return n !== CURRENT_USER.name && text.indexOf('@' + n) >= 0; });
+  if (names.length) toast('@' + names.join('、@') + ' に通知します（モック）');
+}
+document.addEventListener('input', function (e) {
+  var t = e.target;
+  if (t.matches && t.matches('textarea[data-mention]')) mpUpdate(t);
+});
+document.addEventListener('keydown', function (e) {
+  var t = e.target;
+  if (!(t.matches && t.matches('textarea[data-mention]'))) return;
+  if (e.isComposing || e.keyCode === 229) return;
+  if (MP.el) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); MP.idx = (MP.idx + 1) % MP.items.length; mpRender(); return; }
+    if (e.key === 'ArrowUp') { e.preventDefault(); MP.idx = (MP.idx + MP.items.length - 1) % MP.items.length; mpRender(); return; }
+    if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); mpPick(MP.idx); return; }
+    if (e.key === 'Escape') { e.preventDefault(); mpClose(); return; }
+  }
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    var b = t.id === 'draft' ? $('#send') : $('[data-act="rsend"][data-id="' + t.id.slice(3) + '"]');
+    if (b && !b.disabled) b.click();
+  }
+});
+document.addEventListener('focusout', function (e) { if (MP.el && e.target === MP.ta) setTimeout(mpClose, 150); });
+/* 送信より先に動く（入力欄が空になる前に宛先を読む） */
+document.addEventListener('click', function (e) {
+  var el = e.target.closest('[data-act]'); if (!el) return;
+  var act = el.getAttribute('data-act');
+  if (act === 'mpick') { mpPick(Number(el.getAttribute('data-i'))); }
+  else if (act === 'at') {
+    var d = $('#draft'); if (!d) return;
+    var p = d.selectionStart, pre = d.value.slice(0, p), sp = (pre && !/\s$/.test(pre)) ? ' ' : '';
+    d.value = pre + sp + '@' + d.value.slice(d.selectionEnd);
+    var np = p + sp.length + 1; d.focus(); d.setSelectionRange(np, np); mpUpdate(d);
+  }
+  else if (act === 'send') { var dd = $('#draft'); if (dd && dd.value.trim()) { notifyMentions(dd.value); mpClose(); } }
+  else if (act === 'rsend') { var ta = $('#rt-' + el.getAttribute('data-id')); if (ta && ta.value.trim()) { notifyMentions(ta.value); mpClose(); } }
+});
+document.addEventListener('click', function (e) {
+  var el = e.target.closest('[data-act]'); if (!el) return;
+  var act = el.getAttribute('data-act');
+  if (act === 'theme') { setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); }
+  else if (act === 'filter') { S.filter = el.getAttribute('data-k'); renderHome(); }
+  else if (act === 'play') togglePlay();
+  else if (act === 'speed') {
+    S.speedIdx = (S.speedIdx + 1) % SPEEDS.length;
+    if (vid) vid.playbackRate = SPEEDS[S.speedIdx];
+    tick();
+  }
+  else if (act === 'seek') seek(Number(el.getAttribute('data-t')));
+  else if (act === 'attach') { S.attach = !S.attach; tick(); }
+  else if (act === 'send') {
+    var d = $('#draft'), val = d.value.trim(); if (!val) return;
+    Store.add({ videoId: S.videoId, author: CURRENT_USER.name, t: S.attach ? Math.floor(S.t) : null, text: val });
+    d.value = ''; $('#send').disabled = true; renderComments();
+    var cl = $('#clist'); if (S.attach) cl.scrollTop = 0;
+  }
+  else if (act === 'reply') {
+    var id = Number(el.getAttribute('data-id'));
+    S.replyTo = S.replyTo === id ? null : id; renderComments();
+  }
+  else if (act === 'rsend') {
+    var rid = Number(el.getAttribute('data-id')), ta = $('#rt-' + rid), rv = ta ? ta.value.trim() : '';
+    if (!rv) return;
+    Store.reply(rid, { author: CURRENT_USER.name, text: rv });
+    S.replyTo = null; renderComments();
+  }
+});
+
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem('internal-video-theme', t); } catch (e) {}
+}
+function route() {
+  var h = location.hash || '#/';
+  var m = /^#\/video\/(.+)$/.exec(h);
+  if (m) renderVideo(decodeURIComponent(m[1])); else { S.videoId = null; renderHome(); }
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+(function init() {
+  var th = 'dark';
+  try { th = localStorage.getItem('internal-video-theme') || 'dark'; } catch (e) {}
+  document.documentElement.setAttribute('data-theme', th);
+  $('#me-name').textContent = CURRENT_USER.name;
+  var av = $('#me-av'); av.textContent = CURRENT_USER.name.charAt(0); av.style.background = '#5B5FC7';
+  route();
+})();
+</script>
+</body>
+</html>
